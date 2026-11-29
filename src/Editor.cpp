@@ -117,7 +117,19 @@ Result decorate(LevelEditorLayer* lel, EditorUI* ui) {
         if (!obj || isOurs(obj)) continue;
         int id = obj->m_objectID;
         int type = static_cast<int>(obj->m_objectType);
-        CCPoint pos = obj->getPosition();
+
+        // Use the exact X/Y stored in the object's level data.
+        // getPosition() can be affected by the editor node transform, while
+        // object strings use the coordinates that createObjectsFromString()
+        // expects. Keeping both sides on the same coordinate source prevents
+        // generated deco from being vertically displaced from the original.
+        auto objectKV = parseObjectString(obj->getSaveString(lel));
+        auto itX = objectKV.find(2);
+        auto itY = objectKV.find(3);
+        if (itX == objectKV.end() || itY == objectKV.end()) continue;
+
+        float x = static_cast<float>(std::atof(itX->second.c_str()));
+        float y = static_cast<float>(std::atof(itY->second.c_str()));
 
         int cat = -1;
         bool isBlock = false;
@@ -144,29 +156,29 @@ Result decorate(LevelEditorLayer* lel, EditorUI* ui) {
         }
         if (!wanted) { ++skipped; continue; }
 
-        area.x0 = std::min(area.x0, pos.x);
-        area.y0 = std::min(area.y0, pos.y);
-        area.x1 = std::max(area.x1, pos.x);
-        area.y1 = std::max(area.y1, pos.y);
+        area.x0 = std::min(area.x0, x);
+        area.y0 = std::min(area.y0, y);
+        area.x1 = std::max(area.x1, x);
+        area.y1 = std::max(area.y1, y);
 
         int zl = static_cast<int>(obj->getObjectZLayer());
         int zo = obj->getObjectZOrder();
 
         if (isBlock) {
             Cell cell;
-            cell.gx = static_cast<int>(std::floor(pos.x / 30.f));
-            cell.gy = static_cast<int>(std::floor(pos.y / 30.f));
-            cell.x = pos.x;
-            cell.y = pos.y;
+            cell.gx = static_cast<int>(std::floor(x / 30.f));
+            cell.gy = static_cast<int>(std::floor(y / 30.f));
+            cell.x = x;
+            cell.y = y;
             cell.zl = zl;
             cell.zo = zo;
             cellMap.emplace(std::make_pair(cell.gx, cell.gy), cell);
         } else {
             Src s;
-            s.kv = parseObjectString(obj->getSaveString(lel));
+            s.kv = std::move(objectKV);
             if (s.kv.empty() || !s.kv.count(1)) continue;
-            s.x = pos.x;
-            s.y = pos.y;
+            s.x = x;
+            s.y = y;
             s.zl = zl;
             s.zo = zo;
             s.cat = cat;
