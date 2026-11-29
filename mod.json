@@ -1,0 +1,33 @@
+{
+	"geode": "5.10.1",
+	"gd": {
+		"win": "2.2081",
+		"android": "2.2081",
+		"mac": "2.2081",
+		"ios": "2.2081"
+	},
+	"id": "diamondsoup.auto-deco-studio",
+	"name": "Auto Deco Studio",
+	"version": "v1.0.0",
+	"developer": "diamondsoup",
+	"description": "Select objects in the editor and auto-decorate them with a style.",
+	"tags": ["editor", "utility"],
+	"settings": {
+		"base-channel": {
+			"type": "int",
+			"name": "Colour channel base",
+			"description": "The deco uses 8 consecutive colour channels starting here (default 900-907). Change it if these channels are already used in your level.",
+			"default": 900,
+			"min": 1,
+			"max": 980
+		},
+		"max-objects": {
+			"type": "int",
+			"name": "Max objects per Decorate",
+			"description": "Safety limit for how many objects one Decorate press may create.",
+			"default": 12000,
+			"min": 500,
+			"max": 60000
+		}
+	}
+}
