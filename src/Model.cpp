@@ -252,6 +252,123 @@ void cellPrims(Cell const& c, bool nU, bool nD, bool nL, bool nR, Config const& 
         if (!nD && !nL) k.rect(x - S / 2 + 3, y - S / 2 + 3, 5, 5, RLight, RAccent, 7);
         if (!nD && !nR) k.rect(x + S / 2 - 3, y - S / 2 + 3, 5, 5, RLight, RAccent, 7);
     }
+
+    // Style-specific construction: styles differ by geometry, not only palette.
+    int style = std::clamp(cfg.style, 0, static_cast<int>(kStyles.size()) - 1);
+    int phase = (c.gx * 31 + c.gy * 17 + style * 7) & 3;
+    if (D >= 1) {
+        switch (style) {
+        case 0: // Modern
+            k.rect(x, y, 20, 2, RLight, RLight, 8);
+            if (phase & 1) k.rect(x - 8, y, 2, 12, RPlate, RPlate, 8);
+            break;
+        case 1: // Tech
+            k.rect(x, y + 8, 20, 2, RAccent, RAccent, 8);
+            k.rect(x, y - 8, 20, 2, RAccent, RAccent, 8);
+            if (phase == 0 || phase == 2) k.rect(x + 9, y, 5, 5, RLight, RAccent, 9);
+            break;
+        case 2: // Hell
+            k.rect(x - 6, y + 6, 12, 2, RAccent, RAccent, 8);
+            if (phase != 1) k.rect(x + 5, y - 5, 8, 2, RGlow, RGlow, 8);
+            if (D >= 2 && phase == 3) k.rect(x - 10, y - 9, 2, 8, RLight, RAccent, 9);
+            break;
+        case 3: // Cyber
+            k.rect(x - 6, y + 7, 10, 2, RAccent, RAccent, 8);
+            k.rect(x + 1, y + 1, 2, 10, RAccent, RAccent, 8);
+            k.rect(x + 6, y - 5, 8, 2, RGlow, RGlow, 9);
+            break;
+        case 4: // Void
+            k.rect(x, y, 11, 11, RShadow, RShadow, 8);
+            if (phase == 0) k.rect(x + 9, y + 9, 3, 3, RAccent, RLight, 9);
+            break;
+        case 5: // Abyssal
+            k.rect(x - 5, y + 7, 18, 2, RLight, RLight, 8);
+            k.rect(x + 4, y - 7, 15, 2, RAccent, RAccent, 8);
+            if (phase & 1) k.rect(x - 9, y - 2, 2, 8, RGlow, RGlow, 9);
+            break;
+        case 6: // Glow
+            k.rect(x, y, 18, 2, RLight, RLight, 8);
+            k.rect(x, y, 2, 18, RLight, RLight, 8);
+            break;
+        case 7: // Circuit
+            k.rect(x - 7, y + 5, 13, 2, RAccent, RAccent, 8);
+            k.rect(x - 7, y - 2, 2, 9, RAccent, RAccent, 8);
+            k.rect(x - 7, y + 5, 4, 4, RLight, RAccent, 9);
+            break;
+        case 8: // Moonlit
+            k.rect(x - 6, y + 5, 9, 9, RLight, RPlate, 8);
+            k.rect(x + 6, y - 5, 9, 9, RShadow, RLight, 8);
+            break;
+        case 9: // Skyline
+            k.rect(x - 8, y, 3, 22, RPlate, RShadow, 8);
+            k.rect(x + 4, y + 5, 6, 5, RAccent, RAccent, 9);
+            if (phase == 0 || phase == 3) k.rect(x + 4, y - 5, 6, 5, RLight, RAccent, 9);
+            break;
+        case 10: // Fortress
+            k.rect(x, y, 2, 22, RShadow, RShadow, 8);
+            if (phase & 1) k.rect(x - 8, y + 9, 6, 4, RLight, RShadow, 9);
+            else k.rect(x + 8, y + 9, 6, 4, RLight, RShadow, 9);
+            break;
+        case 11: // Frost
+            k.rect(x - 5, y + 5, 3, 13, RLight, RLight, 8);
+            k.rect(x + 4, y - 4, 3, 11, RGlow, RLight, 8);
+            k.rect(x - 8, y - 8, 8, 2, RLight, RLight, 9);
+            break;
+        case 12: // Voltage
+            k.rect(x - 8, y, 4, 16, RPlate, RAccent, 8);
+            k.rect(x + 8, y, 4, 16, RPlate, RAccent, 8);
+            k.rect(x, y + 8, 10, 2, RAccent, RAccent, 9);
+            break;
+        case 13: // Candy
+            k.rect(x, y, 14, 14, RPlate, RAccent, 8);
+            k.rect(x - 8, y + 7, 3, 3, RLight, RLight, 9);
+            k.rect(x + 8, y - 7, 3, 3, RLight, RLight, 9);
+            break;
+        case 14: // Neon
+            k.rect(x - 7, y + 9, 12, 2, RGlow, RGlow, 8);
+            k.rect(x + 7, y - 9, 12, 2, RGlow, RGlow, 8);
+            k.rect(x - 9, y - 3, 2, 10, RAccent, RAccent, 9);
+            break;
+        case 15: // Nightmare
+            k.rect(x - 7, y, 2, 20, RAccent, RAccent, 8);
+            k.rect(x, y, 2, 20, RAccent, RAccent, 8);
+            k.rect(x + 7, y, 2, 20, RAccent, RAccent, 8);
+            if (phase == 1) k.rect(x + 6, y + 7, 5, 5, RLight, RGlow, 9);
+            break;
+        case 16: // Reactor
+            k.rect(x, y, 18, 3, RAccent, RAccent, 8);
+            k.rect(x, y, 3, 18, RAccent, RAccent, 8);
+            k.rect(x, y, 7, 7, RGlow, RLight, 9);
+            break;
+        case 17: // Gilded
+            k.rect(x, y + 9, 20, 3, RAccent, RAccent, 8);
+            k.rect(x - 9, y, 3, 20, RAccent, RAccent, 8);
+            if (phase & 1) k.rect(x + 8, y - 8, 4, 4, RLight, RAccent, 9);
+            break;
+        case 18: // Stone
+            k.rect(x - 6, y + 4, 12, 2, RShadow, RShadow, 8);
+            k.rect(x + 4, y - 7, 8, 2, RShadow, RShadow, 8);
+            if (phase == 2) k.rect(x - 9, y - 2, 5, 3, RLight, RShadow, 9);
+            break;
+        case 19: // Solar
+            k.rect(x, y, 20, 2, RAccent, RAccent, 8);
+            k.rect(x, y, 2, 20, RAccent, RAccent, 8);
+            if (phase == 0) k.rect(x + 7, y + 7, 5, 2, RLight, RLight, 9);
+            break;
+        case 20: // Inferno
+            k.rect(x - 8, y + 4, 16, 2, RAccent, RAccent, 8);
+            k.rect(x + 4, y - 6, 2, 10, RGlow, RGlow, 8);
+            if (phase == 3) k.rect(x - 8, y - 9, 7, 2, RLight, RAccent, 9);
+            break;
+        case 21: // Thorn
+            k.rect(x - 7, y + 6, 15, 2, RAccent, RAccent, 8);
+            k.rect(x - 7, y + 1, 2, 11, RAccent, RAccent, 8);
+            k.rect(x + 6, y - 6, 5, 5, RGlow, RAccent, 9);
+            break;
+        default:
+            break;
+        }
+    }
 }
 
 void brickPrims(std::vector<Cell> const& cells, Config const& cfg, std::vector<Prim>& out) {
